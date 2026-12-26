@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GluCopilot Shortcut</title>
+<style>
+  body { margin: 0; background: #0b0f14; color: #eef4f8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 24px 18px; line-height: 1.45; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  .card { background: #141b23; border: 1px solid #243241; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  a.btn { display: block; text-align: center; background: #35d0ba; color: #06221e; font-weight: 700; text-decoration: none; padding: 13px 16px; border-radius: 12px; margin-top: 10px; }
+  a.btn2 { display: block; text-align: center; border: 1px solid #243241; color: #eef4f8; text-decoration: none; padding: 12px 16px; border-radius: 12px; margin-top: 10px; }
+  code { background: #18222c; padding: 2px 5px; border-radius: 5px; word-break: break-all; }
+  ol { padding-left: 20px; }
+  li { margin-bottom: 9px; }
+  .dim { color: #8ea0ad; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GluCopilot Shortcut</h1>
+  <div class="card">
+    <p>Fetches live glucose + 45-min forecast and shows a notification.</p>
+    <a class="btn" href="glucopilot-check.shortcut">Download .shortcut file</a>
+    <a class="btn2" href="./">Open dashboard</a>
+    <p class="dim">Apple requires iOS shortcuts to be signed. iOS 15+ may reject this unsigned file until signed on a Mac (one command below).</p>
+  </div>
+  <div class="card">
+    <ol>
+      <li>On a Mac, open Terminal and paste:<br>
+        <code>curl -L -o gp-unsigned.shortcut https://josephghaly7.github.io/glucopilot/glucopilot-check.shortcut &amp;&amp; shortcuts sign --mode anyone --input gp-unsigned.shortcut --output GluCopilot.shortcut &amp;&amp; open GluCopilot.shortcut</code></li>
+      <li>AirDrop the signed <code>GluCopilot.shortcut</code> to your iPhone, or open it from iCloud Drive → Shortcuts → Add Shortcut.</li>
+      <li>In Shortcuts, add an Automation: Time of Day or When Dexcom G7 opens → Run Immediately → Run Shortcut → <b>GluCopilot Check</b>.</li>
+    </ol>
+    <p class="dim">No Mac? Build it manually in the Shortcuts app using the steps in chat — same actions, no signing needed.</p>
+  </div>
+  <div class="card">
+    <p class="dim">What it does: reads <code>glucopilot-live.json</code> for the current API base, fetches <code>/api/state</code>, extracts <code>current.value</code>, <code>forecast.pred.45</code>, and <code>forecast.prob</code>, then shows a notification like “Now 98 mg/dL · 45m 100 · p 0.01”.</p>
+  </div>
+</div>
+</body>
+</html>

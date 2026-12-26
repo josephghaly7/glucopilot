@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GluCopilot">
+<title>GluCopilot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #141b23;
+    --card2: #18222c;
+    --text: #eef4f8;
+    --dim: #8ea0ad;
+    --line: #243241;
+    --teal: #35d0ba;
+    --blue: #5eb4ff;
+    --amber: #ffb347;
+    --red: #ff5d5d;
+    --green: #46e08a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 34px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 20px; letter-spacing: .2px; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(145deg, #1d3a44, #102029); display: grid; place-items: center; color: var(--teal); font-size: 16px; border: 1px solid #24424d; }
+  .pill { font-size: 12px; font-weight: 650; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); background: var(--card); white-space: nowrap; }
+  .pill.live { color: var(--green); border-color: rgba(70,224,138,.35); background: rgba(70,224,138,.08); }
+  .pill.warn { color: var(--amber); border-color: rgba(255,179,71,.4); background: rgba(255,179,71,.09); }
+  .pill.err { color: var(--red); border-color: rgba(255,93,93,.45); background: rgba(255,93,93,.1); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .banner { display: none; background: rgba(255,93,93,.12); border: 1px solid rgba(255,93,93,.45); color: #ffd0d0; border-radius: 14px; padding: 11px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.35; }
+  .banner.show { display: block; }
+  .now-card { padding-bottom: 14px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); font-weight: 650; }
+  .now-row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .now-val { font-size: 78px; line-height: .95; font-weight: 760; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+  .now-val.high { color: var(--red); }
+  .arrow { font-size: 38px; line-height: 1; color: var(--teal); transform: translateY(-6px); }
+  .now-val.high + .arrow { color: var(--red); }
+  .unit { font-size: 15px; color: var(--dim); font-weight: 500; }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 7px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+  .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px 9px; text-align: center; }
+  .chip .h { font-size: 11px; color: var(--dim); font-weight: 650; letter-spacing: .06em; }
+  .chip .v { font-size: 25px; font-weight: 730; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .chip.high { border-color: rgba(255,93,93,.55); background: rgba(255,93,93,.11); }
+  .chip.high .v { color: var(--red); }
+  .chip .proj { font-size: 10px; color: var(--dim); margin-top: 1px; }
+  .fc-meta { color: var(--dim); font-size: 12px; margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; }
+  canvas { width: 100%; height: 230px; display: block; margin-top: 4px; }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--dim); margin-top: 4px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  h2 { font-size: 14px; margin: 0 0 10px; color: var(--dim); font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+  .alert-item { padding: 10px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  .alert-item:first-child { border-top: 0; padding-top: 0; }
+  .alert-ico { width: 26px; height: 26px; border-radius: 8px; background: rgba(255,179,71,.12); color: var(--amber); display: grid; place-items: center; font-size: 14px; flex: 0 0 auto; margin-top: 1px; }
+  .alert-body { flex: 1; min-width: 0; }
+  .alert-title { font-size: 14px; font-weight: 650; }
+  .alert-meta { font-size: 12px; color: var(--dim); margin-top: 2px; line-height: 1.35; }
+  .empty { color: var(--dim); font-size: 13px; }
+  footer { color: #6c7d8a; font-size: 11px; line-height: 1.45; padding: 4px 4px 0; }
+  footer code { color: var(--dim); }
+  .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--line); border-top-color: var(--teal); border-radius: 50%; animation: s 1s linear infinite; vertical-align: -1px; margin-right: 5px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="logo">◔</span>GluCopilot</div>
+    <div id="status" class="pill">loading…</div>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <section class="card now-card">
+    <div class="label">Now</div>
+    <div class="now-row">
+      <div id="nowVal" class="now-val">–</div>
+      <div id="arrow" class="arrow">·</div>
+      <div class="unit">mg/dL</div>
+    </div>
+    <div class="sub" id="nowSub">waiting for first reading…</div>
+    <div class="chips">
+      <div class="chip" id="chip30"><div class="h">+30 MIN</div><div class="v" id="f30">–</div><div class="proj">forecast</div></div>
+      <div class="chip" id="chip45"><div class="h">+45 MIN</div><div class="v" id="f45">–</div><div class="proj">forecast</div></div>
+      <div class="chip" id="chip60"><div class="h">+60 MIN</div><div class="v" id="f60">–</div><div class="proj">forecast</div></div>
+    </div>
+    <div class="fc-meta"><span id="fcLeft"></span><span id="fcRight"></span></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+      <h2 style="margin:0">Last 6 hours</h2>
+      <span style="font-size:11px;color:var(--dim)" id="chartRange"></span>
+    </div>
+    <canvas id="chart"></canvas>
+    <div class="chart-legend">
+      <span><span class="dot" style="background:var(--teal)"></span>Glucose</span>
+      <span><span class="dot" style="background:var(--red)"></span>180 high</span>
+      <span><span class="dot" style="background:var(--amber)"></span>70 low</span>
+      <span><span class="dot" style="background:var(--blue)"></span>forecast (dashed)</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recent alerts</h2>
+    <div id="alerts"><div class="empty">No alerts yet.</div></div>
+  </section>
+
+  <footer>
+    Advisory only — not a medical device. Do not use for dosing decisions. CGM values lag
+    blood glucose and can be wrong; confirm with a fingerstick when in doubt.
+    <span id="cfgLine"></span><br>
+    <span id="refreshLine"></span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let lastState = null;
+let lastFetchAt = 0;
+const LIVE_META_URL = 'https://raw.githubusercontent.com/josephghaly7/glucopilot/main/glucopilot-live.json';
+let apiBase = '';
+let apiBaseAt = 0;
+
+async function resolveApiBase(force) {
+  if (!force && apiBase && Date.now() - apiBaseAt < 60000) return apiBase;
+  const urls = [LIVE_META_URL + '?t=' + Date.now(), 'glucopilot-live.json?t=' + Date.now()];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, {cache: 'no-store'});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.api_base) {
+        apiBase = String(j.api_base).replace(/\/+$/, '');
+        apiBaseAt = Date.now();
+        return apiBase;
+      }
+    } catch (e) {}
+  }
+  return apiBase;
+}
+
+function fmtTime(ts) {
+  return new Date(ts * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+}
+function ago(sec) {
+  if (sec < 60) return Math.max(0, Math.round(sec)) + 's ago';
+  const m = Math.round(sec / 60);
+  if (m < 90) return m + ' min ago';
+  const h = Math.floor(m / 60);
+  return h + 'h ' + (m % 60) + 'm ago';
+}
+function chip(id, val, thresh) {
+  const el = $(id);
+  el.querySelector('.v').textContent = (val === null || val === undefined) ? '–' : Math.round(val);
+  el.classList.toggle('high', val !== null && val !== undefined && val >= thresh);
+}
+
+function render(st) {
+  lastState = st;
+  const cfg = st.config || {};
+  const thresh = cfg.hyper_threshold || 180;
+  const cur = st.current;
+  const fc = st.forecast;
+
+  // Status pill + banner
+  const pill = $('status'), banner = $('banner');
+  pill.className = 'pill';
+  if (st.error) {
+    pill.textContent = 'error';
+    pill.classList.add('err');
+    banner.textContent = st.error;
+    banner.classList.add('show');
+  } else if (st.stale) {
+    pill.textContent = 'stale';
+    pill.classList.add('warn');
+    banner.textContent = 'Latest glucose reading is stale — check the sensor / Dexcom Share link.';
+    banner.classList.add('show');
+  } else {
+    pill.textContent = 'live';
+    pill.classList.add('live');
+    banner.classList.remove('show');
+  }
+
+  // Current
+  if (cur) {
+    $('nowVal').textContent = cur.value;
+    $('nowVal').classList.toggle('high', cur.value >= thresh);
+    $('arrow').textContent = st.trend_arrow || '·';
+    const age = st.server_time - cur.ts;
+    $('nowSub').textContent = `${ago(age)} · ${fmtTime(cur.ts)}`;
+  } else {
+    $('nowVal').textContent = '–';
+    $('arrow').textContent = '·';
+    $('nowSub').textContent = 'waiting for first reading…';
+  }
+
+  // Forecast chips
+  const pred = (fc && fc.pred) || {};
+  chip('chip30', pred[30] ?? pred['30'], thresh);
+  chip('chip45', pred[45] ?? pred['45'], thresh);
+  chip('chip60', pred[60] ?? pred['60'], thresh);
+  if (fc) {
+    const sign = fc.slope >= 0 ? '+' : '';
+    $('fcLeft').textContent = `slope ${sign}${Number(fc.slope).toFixed(2)} mg/dL/min`;
+    let right = fc.mode === 'model' ? 'model' : 'damped-linear';
+    if (fc.prob !== null && fc.prob !== undefined) right += ` · p(cross) ${Math.round(fc.prob * 100)}%`;
+    $('fcRight').textContent = right;
+  } else {
+    $('fcLeft').textContent = '';
+    $('fcRight').textContent = '';
+  }
+
+  // Alerts
+  const box = $('alerts');
+  if (!st.alerts || st.alerts.length === 0) {
+    box.innerHTML = '<div class="empty">No alerts yet.</div>';
+  } else {
+    box.innerHTML = '';
+    for (const a of st.alerts) {
+      const item = document.createElement('div');
+      item.className = 'alert-item';
+      const ico = document.createElement('div');
+      ico.className = 'alert-ico'; ico.textContent = '⚠';
+      const body = document.createElement('div');
+      body.className = 'alert-body';
+      const title = document.createElement('div');
+      title.className = 'alert-title';
+      title.textContent = `High coming — now ${a.current_value} → ${Math.round(a.predicted_value)} in ${a.horizon_min}m`;
+      const meta = document.createElement('div');
+      meta.className = 'alert-meta';
+      let m = `${fmtTime(a.ts)}`;
+      if (a.prob !== null && a.prob !== undefined) m += ` · p=${Math.round(a.prob * 100)}%`;
+      m += a.sent ? ' · DM sent' : ' · DM pending';
+      meta.textContent = m;
+      body.appendChild(title); body.appendChild(meta);
+      item.appendChild(ico); item.appendChild(body);
+      box.appendChild(item);
+    }
+  }
+
+  $('cfgLine').textContent = ` Alert: ≥${thresh} in ${cfg.horizon_min || 45}m, slope ≥${cfg.min_slope}, cooldown ${cfg.cooldown_min}m, p≥${cfg.alert_prob}.`;
+  drawChart(st);
+}
+
+function drawChart(st) {
+  const canvas = $('chart');
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 460, cssH = 230;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 34, padR = 10, padT = 10, padB = 22;
+  const W = cssW - padL - padR, H = cssH - padT - padB;
+  const series = st.series || [];
+  const cur = st.current;
+  const fc = st.forecast;
+  const now = st.server_time;
+
+  // time window: last 6h ending at now (or latest point)
+  const tEnd = Math.max(now, cur ? cur.ts : now);
+  const tStart = tEnd - 6 * 3600;
+
+  let vals = series.map(p => p[1]);
+  if (cur) vals.push(cur.value);
+  const fcPts = [];
+  if (cur && fc && fc.pred) {
+    for (const h of [30, 45, 60]) {
+      const v = fc.pred[h] ?? fc.pred[String(h)];
+      if (v !== null && v !== undefined) {
+        fcPts.push([cur.ts + h * 60, v]);
+        vals.push(v);
+      }
+    }
+  }
+  let yMin = 50, yMax = 200;
+  if (vals.length) {
+    yMin = Math.min(yMin, Math.floor((Math.min(...vals) - 15) / 10) * 10);
+    yMax = Math.max(yMax, Math.ceil((Math.max(...vals) + 15) / 10) * 10);
+  }
+  const X = (t) => padL + (t - tStart) / (tEnd - tStart) * W;
+  const Y = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * H;
+
+  // grid + y labels
+  ctx.font = '10px -apple-system, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  const step = (yMax - yMin) <= 180 ? 20 : 40;
+  for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) {
+    const y = Y(v);
+    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+    ctx.fillStyle = '#72838f';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(v), padL - 6, y);
+  }
+  // threshold lines 70 / 180
+  for (const [v, color] of [[70, '#ffb347'], [180, '#ff5d5d']]) {
+    if (v < yMin || v > yMax) continue;
+    const y = Y(v);
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color; ctx.textAlign = 'left';
+    ctx.fillText(String(v), padL + 4, y - 6);
+  }
+  // x labels every 2h
+  ctx.fillStyle = '#72838f'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let k = 0; k <= 3; k++) {
+    const t = tStart + k * 2 * 3600;
+    const x = X(t);
+    ctx.fillText(new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}), Math.min(Math.max(x, padL + 18), padL + W - 18), padT + H + 6);
+  }
+
+  // readings line
+  const pts = series.filter(p => p[0] >= tStart - 300);
+  if (pts.length > 0) {
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = X(p[0]), y = Y(p[1]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#35d0ba'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.stroke();
+    // clip high portions red? subtle: draw dots at high readings
+    ctx.fillStyle = '#ff5d5d';
+    for (const p of pts) {
+      if (p[1] >= (st.config?.hyper_threshold || 180)) {
+        ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 1.8, 0, 2 * Math.PI); ctx.fill();
+      }
+    }
+  }
+
+  // forecast dashed segment
+  if (cur && fcPts.length) {
+    ctx.beginPath();
+    ctx.moveTo(X(cur.ts), Y(cur.value));
+    for (const [t, v] of fcPts) ctx.lineTo(X(t), Y(v));
+    ctx.strokeStyle = '#5eb4ff'; ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#5eb4ff';
+    for (const [t, v] of fcPts) {
+      ctx.beginPath(); ctx.arc(X(t), Y(v), 2.8, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+
+  // current dot
+  if (cur) {
+    const x = X(cur.ts), y = Y(cur.value);
+    const high = cur.value >= (st.config?.hyper_threshold || 180);
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 2 * Math.PI);
+    ctx.fillStyle = high ? '#ff5d5d' : '#35d0ba'; ctx.fill();
+    ctx.strokeStyle = '#0b0f14'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  const first = pts.length ? fmtTime(pts[0][0]) : '';
+  const lastT = cur ? fmtTime(cur.ts) : '';
+  $('chartRange').textContent = pts.length ? `${first} – ${lastT}` : '';
+}
+
+async function refresh() {
+  try {
+    const base = await resolveApiBase(Date.now() - apiBaseAt > 60000);
+    if (!base) throw new Error('no api base');
+    const res = await fetch(base + '/api/state', {cache: 'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const st = await res.json();
+    lastFetchAt = Date.now();
+    render(st);
+  } catch (e) {
+    apiBaseAt = 0;
+    $('status').className = 'pill err';
+    $('status').textContent = 'offline';
+    $('banner').textContent = 'Cannot reach GluCopilot server — retrying…';
+    $('banner').classList.add('show');
+  }
+  const secs = Math.round((Date.now() - lastFetchAt) / 1000);
+  $('refreshLine').textContent = `Auto-refresh every 30 s · last updated ${new Date().toLocaleTimeString()}`;
+}
+
+refresh();
+setInterval(refresh, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+window.addEventListener('resize', () => { if (lastState) drawChart(lastState); });
+</script>
+</body>
+</html>
